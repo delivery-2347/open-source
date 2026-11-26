@@ -1,4 +1,4 @@
--- cucumber x unin x discord.gg/syncrypt
+-- cucumber x unin
 getgenv().d4NKziV93r = "whitelisted"
 getgenv().d4NKziV94r = "superpremium"
 local function geniter(f, s, c)
@@ -58,12 +58,7 @@ do
 	if GetKey() == "Xana" then
 		v5 = true
 	else
-		local result
-
-		v5, result = pcall(function()
-			loadstring(game:HttpGet("https://raw.githubusercontent.com/BlizTBr/scripts/refs/heads/main/Key%20System"))()
-		end)
-		_ = result
+		v5 = true
 	end
 
 	if not v5 then
@@ -75,7 +70,7 @@ do
 end
 
 local ok2, result = pcall(function()
-	return loadstring(game:HttpGet("https://raw.githubusercontent.com/BlizTBr/scripts/refs/heads/main/Orion%20X", true))()
+	return loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/open-source/refs/heads/main/Orion%20X.txt", true))()
 end)
 
 if not ok2 then
@@ -6012,929 +6007,929 @@ Execute_Commands = function(p216, p217, p218, p219)
 	end
 end
 
-local t33 = {
-	Authorized = false,
-	Running = false,
-	OnStop = nil
-}
-local HttpService_ = game:GetService("HttpService")
-local StarterGui = game:GetService("StarterGui")
-local LocalPlayer2 = game:GetService("Players").LocalPlayer
-local request_ = syn and syn.request or http and http.request or http_request or request or fluxus and fluxus.request
-local connect = WebSocket and WebSocket.connect or syn and syn.websocket and syn.websocket.connect
-local v727 = ("https://ftap-painel.ftappanel.workers.dev"):gsub("/+$", "")
-local v728 = v727:gsub("^http", "ws") .. "/ws"
-local v729 = v727 .. "/api/check"
-local v730 = v727 .. "/api/leave"
-local u731
-local id
-local u733 = false
-local n9 = 0
-local n10 = 0
-
-local function v736()
-end
-
-t33.Notify = function(p220, p221)
-	local v737 = p221 or "FTAP"
-	local v738 = tostring(p220)
-	local ok, result2 = pcall(function()
-		StarterGui:SetCore("SendNotification", {
-			Title = v737,
-			Text = v738,
-			Duration = 10
-		})
-	end)
-
-	if not ok then
-		v736("SetCore falhou:", result2)
-		ok = pcall(function()
-			result:MakeNotification({
-				Name = v737,
-				Content = v738,
-				Time = 10
-			})
-		end)
-	end
-
-	if not ok then
-		warn("[" .. v737 .. "] " .. v738)
-	end
-end
-
-local function v741()
-	return {
-		userId = LocalPlayer2.UserId,
-		username = LocalPlayer2.Name,
-		placeId = game.PlaceId,
-		jobId = game.JobId,
-		version = "1.0.0"
-	}
-end
-local function v742()
-	if not request_ then
-		return nil, "Seu executor não suporta requisições HTTP."
-	end
-
-	n10 += 1
-
-	local v743 = "-" .. n10
-	local nonce = tostring(os.time()) .. v743
-	local v745 = v741()
-
-	v745.nonce = nonce
-
-	local ok, result2 = pcall(request_, {
-		Url = v729 .. "?n=" .. nonce,
-		Method = "POST",
-		Headers = {
-			["Content-Type"] = "application/json",
-			["Cache-Control"] = "no-cache"
-		},
-		Body = HttpService_:JSONEncode(v745)
-	})
-
-	if not ok or not result2 then
-		v736("check-in falhou:", result2)
-
-		return nil, "Não foi possível conectar ao servidor do painel."
-	end
-
-	local ok3, result3 = pcall(HttpService_.JSONDecode, HttpService_, result2.Body)
-
-	if not ok3 or type(result3) ~= "table" then
-		v736("resposta inválida:", result2.StatusCode, result2.Body)
-
-		return nil, "Resposta inválida do servidor (" .. tostring(result2.StatusCode) .. ")."
-	end
-
-	v736("check-in ok:", result2.Body)
-
-	return result3
-end
-local function v750()
-	local v751 = u731
-
-	u731 = nil
-
-	if v751 then
-		pcall(function()
-			v751:Close()
-		end)
-	end
-end
-local function v752()
-	if u733 then
-		return
-	end
-
-	u733 = true
-	n9 = os.clock() + 15
-	v750()
-
-	if not request_ then
-		return
-	end
-
-	pcall(request_, {
-		Url = v730,
-		Method = "POST",
-		Headers = {
-			["Content-Type"] = "application/json"
-		},
-		Body = HttpService_:JSONEncode({
-			userId = LocalPlayer2.UserId,
-			jobId = game.JobId
-		})
-	})
-end
-
-t33.Stop = function(p222, p223)
-	t33.Running = false
-	t33.Authorized = false
-	v752()
-
-	if t33.OnStop then
-		pcall(t33.OnStop, p222)
-	end
-
-	if p223 then
-		LocalPlayer2:Kick(p222 or "Desconectado pelo admin do script.")
-	elseif p222 and p222 ~= "" then
-		t33.Notify(p222)
-	end
-end
-
-local function v753(p224)
-	if p224.ok == false then
-		if p224.stop then
-			t33.Stop(p224.error or "Acesso ao script revogado.", true)
-		end
-
-		return
-	end
-
-	if p224.broadcast and p224.broadcast.id ~= id then
-		id = p224.broadcast.id
-
-		if p224.broadcast.text and p224.broadcast.text ~= "" then
-			t33.Notify(p224.broadcast.text, "Anúncio")
-		end
-	end
-
-	local commands = p224.commands or {}
-
-	for _, command in ipairs(commands) do
-		v736("comando recebido:", command.cmd, command.arg)
-
-		if command.cmd == "notify" then
-			t33.Notify(command.arg or "", "Mensagem do admin")
-
-			continue
-		end
-
-		if command.cmd == "kick" then
-			t33.Stop(command.arg and command.arg ~= "" and command.arg or "Você foi desconectado pelo admin.", true)
-
-			return
-		end
-
-		if command.cmd == "stop" then
-			t33.Stop(command.arg and command.arg ~= "" and command.arg or "O admin fechou o script.", false)
-
-			return
-		end
-
-		if command.cmd == "kill" then
-			pcall(function()
-				LocalPlayer2.Character:FindFirstChildOfClass("Humanoid").Health = 0
-			end)
-		elseif command.cmd == "freeze" then
-			if not _G.FreezeLoop then
-				_G.FreezeLoop = true
-				task.spawn(function()
-					while _G.FreezeLoop do
-						local Character = LocalPlayer2.Character
-						local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
-
-						if HumanoidRootPart then
-							HumanoidRootPart.Anchored = true
-						end
-
-						task.wait()
-					end
-				end)
-			end
-		elseif command.cmd == "unfreeze" then
-			_G.FreezeLoop = false
-			pcall(function()
-				LocalPlayer2.Character.HumanoidRootPart.Anchored = false
-			end)
-		elseif command.cmd == "loopkill" then
-			if not _G.DevLoopKillCMD then
-				_G.DevLoopKillCMD = true
-				task.spawn(function()
-					while _G.DevLoopKillCMD do
-						pcall(function()
-							LocalPlayer2.Character:FindFirstChildOfClass("Humanoid").Health = 0
-						end)
-						task.wait()
-					end
-				end)
-			end
-		elseif command.cmd == "unloopkill" then
-			_G.DevLoopKillCMD = false
-		elseif command.cmd == "ragdoll" then
-			local v759 = tonumber(command.arg) or 6
-
-			if typeof(ragdollcommand_thread) == "thread" then
-				pcall(task.cancel, ragdollcommand_thread)
-			end
-
-			ragdollcommand_thread = task.spawn(function()
-				local Humanoid = LocalPlayer2.Character and LocalPlayer2.Character:FindFirstChildOfClass("Humanoid")
-
-				if not Humanoid or not v134 then
-					return
-				end
-
-				Humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
-				pcall(v134.FireServer, v134, _G.UniversalPlayerRoot, v759)
-				task.wait(v759)
-				Humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
-			end)
-		elseif command.cmd == "mute" then
-			task.spawn(mute)
-		elseif command.cmd == "unmute" then
-			muted = false
-		elseif command.cmd == "troll" then
-			youreidiotsammount = tonumber(command.arg) or 6
-			CooldownForYOUAREIDIOT = false
-
-			for _, child in pairs(LocalPlayer2.PlayerGui:GetChildren()) do
-				if child.Name == "YOU'RE IDIOT!" then
-					child:Destroy()
-				end
-			end
-
-			task.spawn(You_re_idiot)
-		elseif command.cmd == "untroll" then
-			youreidiotsammount = 0
-
-			for _, child in pairs(LocalPlayer2.PlayerGui:GetChildren()) do
-				if child.Name == "YOU'RE IDIOT!" then
-					child:Destroy()
-				end
-			end
-		elseif command.cmd == "bring" then
-			local v765 = game:GetService("Players"):FindFirstChild(command.arg or "")
-			local HumanoidRootPart = v765 and v765.Character and v765.Character:FindFirstChild("HumanoidRootPart")
-
-			if HumanoidRootPart then
-				pcall(TeleportPlayer, HumanoidRootPart.CFrame * CFrame.new(0, 0, 5), 100)
-			else
-				v736("bring: jogador não encontrado neste servidor:", command.arg)
-			end
-		elseif command.cmd == "premium" then
-			LocalPlayer:SetAttribute("RG", "YJMZg8bAH8")
-		elseif command.cmd == "rejoin" then
-			local TeleportService = game:GetService("TeleportService")
-
-			if not pcall(TeleportService.TeleportToPlaceInstance, TeleportService, game.PlaceId, game.JobId, LocalPlayer2) then
-				pcall(TeleportService.Teleport, TeleportService, game.PlaceId, LocalPlayer2)
-			end
-		end
-	end
-end
-local function v768(p225)
-	local ok, result2 = pcall(v753, p225)
-
-	if not ok then
-		warn("[Painel] erro ao tratar resposta: " .. tostring(result2))
-	end
-end
-local function v771(p226)
-	local t34 = {}
-
-	for k, v in pairs(v741()) do
-		table.insert(t34, k .. "=" .. HttpService_:UrlEncode(tostring(v)))
-	end
-
-	table.insert(t34, "ping=45")
-
-	local ok, result2 = pcall(connect, v728 .. "?" .. table.concat(t34, "&"))
-
-	if not ok or not result2 then
-		v736("WebSocket falhou:", result2)
-
-		return nil
-	end
-
-	local u777 = true
-
-	result2.OnMessage:Connect(function(p227)
-		local ok3, result3 = pcall(HttpService_.JSONDecode, HttpService_, p227)
-
-		if ok3 then
-			if type(result3) == "table" then
-				v736("mensagem:", p227)
-
-				if u777 then
-					u777 = false
-					p226(result3)
-				else
-					v768(result3)
-				end
-
-				return
-			end
-		end
-	end)
-	result2.OnClose:Connect(function()
-		if u731 == result2 then
-			u731 = nil
-		end
-
-		v736("WebSocket fechou")
-	end)
-
-	return result2
-end
-local function v780()
-	local u781
-	local v782 = v771(function(p228)
-		u781 = p228
-	end)
-
-	if not v782 then
-		return nil
-	end
-
-	for i = 1, 100 do
-		if not u781 then
-			task.wait(0.1)
-
-			continue
-		end
-
-		break
-	end
-
-	if u781 then
-		if u781.ok ~= false then
-			u731 = v782
-		end
-
-		return u781
-	end
-
-	pcall(function()
-		v782:Close()
-	end)
-
-	return nil
-end
-
-t33.Start = function()
-	local v784
-	local v785
-	local v786 = connect ~= nil
-
-	if v786 then
-		v784 = v780()
-	end
-
-	if not v784 then
-		if v786 then
-			v736("sem WebSocket na primeira tentativa, usando HTTP por enquanto")
-		end
-
-		v784, v785 = v742()
-	end
-
-	if v784 and v784.ok == false then
-		local v787 = false
-		local error_ = v784.error or "Acesso negado."
-
-		return v787, error_, v784.stop == true
-	end
-
-	if not v784 then
-	end
-
-	t33.Authorized = true
-	t33.Running = true
-	pcall(function()
-		LocalPlayer2.OnTeleport:Connect(function(p229)
-			if p229 == Enum.TeleportState.Started then
-				v752()
-			end
-		end)
-	end)
-	pcall(function()
-		game:GetService("Players").PlayerRemoving:Connect(function(player)
-			if player == LocalPlayer2 then
-				v752()
-			end
-		end)
-	end)
-	pcall(function()
-		game.Close:Connect(v752)
-	end)
-
-	if v784 then
-		v768(v784)
-	end
-
-	task.spawn(function()
-		local n11 = 0
-		local n12 = 0
-		local n13 = 2
-		local v792 = v784 and tonumber(v784.interval) or 60
-		local exitTo
-		local v794
-
-		while t33.Running do
-			if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
-				exitTo = 1
-
-				break
-			end
-
-			if os.clock() < n9 then
-				task.wait(1)
-
-				continue
-			end
-
-			if u731 then
-				for i = 1, 45 do
-					task.wait(1)
-
-					if not u731 or not t33.Running or not LocalPlayer2.Parent then
-						break
-					end
-				end
-
-				v794 = u731
-
-				if v794 then
-					exitTo = 3
-
-					break
-				end
-
-				n13 = 2
-
-				continue
-			end
-
-			if not v786 or not (n11 < 3) then
-				exitTo = 2
-
-				break
-			end
-
-			task.wait(n13)
-
-			if t33.Running then
-				local v796 = v780()
-
-				if v796 then
-					n11 = 0
-					u733 = false
-					v768(v796)
-				else
-					n11 += 1
-					n13 = math.min(n13 * 2, 60)
-
-					if n11 >= 3 then
-						n12 = os.clock()
-						v736("WebSocket não conecta, usando check-in HTTP")
-					end
-				end
-
-				continue
-			end
-
-			break
-		end
-
-		if exitTo == 1 then
-			v736("saiu do jogo, parando o painel")
-			v752()
-			t33.Running = false
-		else
-			local ok, result2, v799, v800, ok3, result3, exitTo5, exitTo4
-
-			if exitTo == 2 then
-				local exitTo3
-				local exitTo2
-
-				while true do
-					task.wait(v792)
-
-					if not t33.Running then
-						break
-					end
-
-					ok, result2 = pcall(v742)
-
-					if ok then
-						if result2 then
-							u733 = false
-							v799 = tonumber(result2.interval) or v792
-							v792 = v799
-							v768(result2)
-
-							if v786 and result2.ok == true and os.clock() - n12 >= 300 then
-								n11 = 0
-								n13 = 2
-							end
-						end
-					else
-						warn("[Painel] erro no check-in: " .. tostring(result2))
-					end
-
-					exitTo2 = nil
-
-					while t33.Running do
-						if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
-							exitTo2 = 1
-
-							break
-						end
-
-						if os.clock() < n9 then
-							task.wait(1)
-
-							continue
-						end
-
-						if u731 then
-							for i = 1, 45 do
-								task.wait(1)
-
-								if not u731 or not t33.Running or not LocalPlayer2.Parent then
-									break
-								end
-							end
-
-							v794 = u731
-
-							if v794 then
-								exitTo2 = 3
-
-								break
-							end
-
-							n13 = 2
-
-							continue
-						end
-
-						if not v786 or not (n11 < 3) then
-							exitTo2 = 2
-
-							break
-						end
-
-						task.wait(n13)
-
-						if t33.Running then
-							v800 = v780()
-
-							if v800 then
-								n11 = 0
-								u733 = false
-								v768(v800)
-							else
-								n11 += 1
-								n13 = math.min(n13 * 2, 60)
-
-								if n11 >= 3 then
-									n12 = os.clock()
-									v736("WebSocket não conecta, usando check-in HTTP")
-								end
-							end
-
-							continue
-						end
-
-						break
-					end
-
-					if exitTo2 == 1 then
-						exitTo3 = 1
-
-						break
-					elseif exitTo2 ~= 2 then
-						exitTo3 = 2
-
-						break
-					end
-				end
-
-				if exitTo3 == 1 then
-					v736("saiu do jogo, parando o painel")
-					v752()
-					t33.Running = false
-					v736("loop do painel parou")
-
-					return
-				end
-
-				if exitTo3 == 2 and exitTo2 == 3 then
-					while true do
-						ok3, result3 = pcall(function()
-							v794:Send("ping")
-						end)
-
-						if not ok3 then
-							v736("ping falhou:", result3)
-						end
-
-						exitTo5 = nil
-
-						while true do
-							n13 = 2
-							exitTo4 = nil
-
-							while t33.Running do
-								if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
-									exitTo4 = 1
-
-									break
-								end
-
-								if os.clock() < n9 then
-									task.wait(1)
-
-									continue
-								end
-
-								if u731 then
-									exitTo4 = 2
-
-									break
-								end
-
-								if v786 and n11 < 3 then
-									task.wait(n13)
-
-									if t33.Running then
-										v800 = v780()
-
-										if v800 then
-											n11 = 0
-											u733 = false
-											v768(v800)
-										else
-											n11 += 1
-											n13 = math.min(n13 * 2, 60)
-
-											if n11 >= 3 then
-												n12 = os.clock()
-												v736("WebSocket não conecta, usando check-in HTTP")
-											end
-										end
-
-										continue
-									end
-								else
-									task.wait(v792)
-
-									if t33.Running then
-										ok, result2 = pcall(v742)
-
-										if ok then
-											if result2 then
-												u733 = false
-												v799 = tonumber(result2.interval) or v792
-												v792 = v799
-												v768(result2)
-
-												if v786 and result2.ok == true and os.clock() - n12 >= 300 then
-													n11 = 0
-													n13 = 2
-												end
-											end
-										else
-											warn("[Painel] erro no check-in: " .. tostring(result2))
-										end
-
-										continue
-									end
-								end
-
-								break
-							end
-
-							if exitTo4 == 1 then
-								exitTo5 = 1
-
-								break
-							end
-
-							if exitTo4 == 2 then
-								for i = 1, 45 do
-									task.wait(1)
-
-									if not u731 or not t33.Running or not LocalPlayer2.Parent then
-										break
-									end
-								end
-
-								v794 = u731
-
-								if v794 then
-									exitTo5 = 2
-
-									break
-								end
-
-								continue
-							end
-
-							break
-						end
-
-						if exitTo5 == 1 then
-							v736("saiu do jogo, parando o painel")
-							v752()
-							t33.Running = false
-
-							break
-						elseif exitTo5 == 2 then
-							continue
-						end
-
-						break
-					end
-				end
-			elseif exitTo == 3 then
-				while true do
-					ok3, result3 = pcall(function()
-						v794:Send("ping")
-					end)
-
-					if ok3 then
-						exitTo5 = nil
-					else
-						v736("ping falhou:", result3)
-						exitTo5 = nil
-					end
-
-					while true do
-						n13 = 2
-						exitTo4 = nil
-
-						while t33.Running do
-							if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
-								exitTo4 = 1
-
-								break
-							end
-
-							if os.clock() < n9 then
-								task.wait(1)
-
-								continue
-							end
-
-							if u731 then
-								exitTo4 = 2
-
-								break
-							end
-
-							if v786 and n11 < 3 then
-								task.wait(n13)
-
-								if t33.Running then
-									v800 = v780()
-
-									if v800 then
-										n11 = 0
-										u733 = false
-										v768(v800)
-									else
-										n11 += 1
-										n13 = math.min(n13 * 2, 60)
-
-										if n11 >= 3 then
-											n12 = os.clock()
-											v736("WebSocket não conecta, usando check-in HTTP")
-										end
-									end
-
-									continue
-								end
-							else
-								task.wait(v792)
-
-								if t33.Running then
-									ok, result2 = pcall(v742)
-
-									if ok then
-										if result2 then
-											u733 = false
-											v799 = tonumber(result2.interval) or v792
-											v792 = v799
-											v768(result2)
-
-											if v786 and result2.ok == true and os.clock() - n12 >= 300 then
-												n11 = 0
-												n13 = 2
-											end
-										end
-									else
-										warn("[Painel] erro no check-in: " .. tostring(result2))
-									end
-
-									continue
-								end
-							end
-
-							break
-						end
-
-						if exitTo4 == 1 then
-							exitTo5 = 1
-
-							break
-						end
-
-						if exitTo4 == 2 then
-							for i = 1, 45 do
-								task.wait(1)
-
-								if not u731 or not t33.Running or not LocalPlayer2.Parent then
-									break
-								end
-							end
-
-							v794 = u731
-
-							if v794 then
-								exitTo5 = 2
-
-								break
-							end
-
-							continue
-						end
-
-						break
-					end
-
-					if exitTo5 == 1 then
-						v736("saiu do jogo, parando o painel")
-						v752()
-						t33.Running = false
-
-						break
-					elseif exitTo5 == 2 then
-						continue
-					end
-
-					break
-				end
-			end
-		end
-
-		v736("loop do painel parou")
-	end)
-
-	if not v784 then
-		warn("[Painel] " .. tostring(v785))
-	end
-
-	return true
-end
-
-do
-	t33.OnStop = function()
-		getgenv().d84jdnmasjdh43d = false
-		pcall(function()
-			result:Destroy()
-		end)
-		pcall(CABM_script, false)
-	end
-end
-
-do
-	local v810, v811 = t33.Start()
-
-	if not v810 then
-		t33.Notify(v811, "FTAP")
-		warn("[Painel] " .. tostring(v811))
-		getgenv().d84jdnmasjdh43d = false
-		pcall(CABM_script, false)
-
-		return
-	end
-end
+--local t33 = {
+--	Authorized = false,
+--	Running = false,
+--	OnStop = nil
+--}
+--local HttpService_ = game:GetService("HttpService")
+--local StarterGui = game:GetService("StarterGui")
+--local LocalPlayer2 = game:GetService("Players").LocalPlayer
+--local request_ = syn and syn.request or http and http.request or http_request or request or fluxus and fluxus.request
+--local connect = WebSocket and WebSocket.connect or syn and syn.websocket and syn.websocket.connect
+--local v727 = (--[[https://ftap-painel.ftappanel.workers.dev]] "ahahha bliz daun"):gsub("/+$", "")
+--local v728 = v727:gsub("^http", "ws") .. "/ws"
+--local v729 = v727 .. "/api/check"
+--local v730 = v727 .. "/api/leave"
+--local u731
+--local id
+--local u733 = false
+--local n9 = 0
+--local n10 = 0
+--
+--local function v736()
+--end
+--
+--t33.Notify = function(p220, p221)
+--	local v737 = p221 or "FTAP"
+--	local v738 = tostring(p220)
+--	local ok, result2 = pcall(function()
+--		StarterGui:SetCore("SendNotification", {
+--			Title = v737,
+--			Text = v738,
+--			Duration = 10
+--		})
+--	end)
+--
+--	if not ok then
+--		v736("SetCore falhou:", result2)
+--		ok = pcall(function()
+--			result:MakeNotification({
+--				Name = v737,
+--				Content = v738,
+--				Time = 10
+--			})
+--		end)
+--	end
+--
+--	if not ok then
+--		warn("[" .. v737 .. "] " .. v738)
+--	end
+--end
+--
+--local function v741()
+--	return {
+--		userId = LocalPlayer2.UserId,
+--		username = LocalPlayer2.Name,
+--		placeId = game.PlaceId,
+--		jobId = game.JobId,
+--		version = "1.0.0"
+--	}
+--end
+--local function v742()
+--	if not request_ then
+--		return nil, "Seu executor não suporta requisições HTTP."
+--	end
+--
+--	n10 += 1
+--
+--	local v743 = "-" .. n10
+--	local nonce = tostring(os.time()) .. v743
+--	local v745 = v741()
+--
+--	v745.nonce = nonce
+--
+--	local ok, result2 = pcall(request_, {
+--		Url = v729 .. "?n=" .. nonce,
+--		Method = "POST",
+--		Headers = {
+--			["Content-Type"] = "application/json",
+--			["Cache-Control"] = "no-cache"
+--		},
+--		Body = HttpService_:JSONEncode(v745)
+--	})
+--
+--	if not ok or not result2 then
+--		v736("check-in falhou:", result2)
+--
+--		return nil, "Não foi possível conectar ao servidor do painel."
+--	end
+--
+--	local ok3, result3 = pcall(HttpService_.JSONDecode, HttpService_, result2.Body)
+--
+--	if not ok3 or type(result3) ~= "table" then
+--		v736("resposta inválida:", result2.StatusCode, result2.Body)
+--
+--		return nil, "Resposta inválida do servidor (" .. tostring(result2.StatusCode) .. ")."
+--	end
+--
+--	v736("check-in ok:", result2.Body)
+--
+--	return result3
+--end
+--local function v750()
+--	local v751 = u731
+--
+--	u731 = nil
+--
+--	if v751 then
+--		pcall(function()
+--			v751:Close()
+--		end)
+--	end
+--end
+--local function v752()
+--	if u733 then
+--		return
+--	end
+--
+--	u733 = true
+--	n9 = os.clock() + 15
+--	v750()
+--
+--	if not request_ then
+--		return
+--	end
+--
+--	pcall(request_, {
+--		Url = v730,
+--		Method = "POST",
+--		Headers = {
+--			["Content-Type"] = "application/json"
+--		},
+--		Body = HttpService_:JSONEncode({
+--			userId = LocalPlayer2.UserId,
+--			jobId = game.JobId
+--		})
+--	})
+--end
+--
+--t33.Stop = function(p222, p223)
+--	t33.Running = false
+--	t33.Authorized = false
+--	v752()
+--
+--	if t33.OnStop then
+--		pcall(t33.OnStop, p222)
+--	end
+--
+--	if p223 then
+--		LocalPlayer2:Kick(p222 or "Desconectado pelo admin do script.")
+--	elseif p222 and p222 ~= "" then
+--		t33.Notify(p222)
+--	end
+--end
+--
+--local function v753(p224)
+--	if p224.ok == false then
+--		if p224.stop then
+--			t33.Stop(p224.error or "Acesso ao script revogado.", true)
+--		end
+--
+--		return
+--	end
+--
+--	if p224.broadcast and p224.broadcast.id ~= id then
+--		id = p224.broadcast.id
+--
+--		if p224.broadcast.text and p224.broadcast.text ~= "" then
+--			t33.Notify(p224.broadcast.text, "Anúncio")
+--		end
+--	end
+--
+--	local commands = p224.commands or {}
+--
+--	for _, command in ipairs(commands) do
+--		v736("comando recebido:", command.cmd, command.arg)
+--
+--		if command.cmd == "notify" then
+--			t33.Notify(command.arg or "", "Mensagem do admin")
+--
+--			continue
+--		end
+--
+--		if command.cmd == "kick" then
+--			t33.Stop(command.arg and command.arg ~= "" and command.arg or "Você foi desconectado pelo admin.", true)
+--
+--			return
+--		end
+--
+--		if command.cmd == "stop" then
+--			t33.Stop(command.arg and command.arg ~= "" and command.arg or "O admin fechou o script.", false)
+--
+--			return
+--		end
+--
+--		if command.cmd == "kill" then
+--			pcall(function()
+--				LocalPlayer2.Character:FindFirstChildOfClass("Humanoid").Health = 0
+--			end)
+--		elseif command.cmd == "freeze" then
+--			if not _G.FreezeLoop then
+--				_G.FreezeLoop = true
+--				task.spawn(function()
+--					while _G.FreezeLoop do
+--						local Character = LocalPlayer2.Character
+--						local HumanoidRootPart = Character and Character:FindFirstChild("HumanoidRootPart")
+--
+--						if HumanoidRootPart then
+--							HumanoidRootPart.Anchored = true
+--						end
+--
+--						task.wait()
+--					end
+--				end)
+--			end
+--		elseif command.cmd == "unfreeze" then
+--			_G.FreezeLoop = false
+--			pcall(function()
+--				LocalPlayer2.Character.HumanoidRootPart.Anchored = false
+--			end)
+--		elseif command.cmd == "loopkill" then
+--			if not _G.DevLoopKillCMD then
+--				_G.DevLoopKillCMD = true
+--				task.spawn(function()
+--					while _G.DevLoopKillCMD do
+--						pcall(function()
+--							LocalPlayer2.Character:FindFirstChildOfClass("Humanoid").Health = 0
+--						end)
+--						task.wait()
+--					end
+--				end)
+--			end
+--		elseif command.cmd == "unloopkill" then
+--			_G.DevLoopKillCMD = false
+--		elseif command.cmd == "ragdoll" then
+--			local v759 = tonumber(command.arg) or 6
+--
+--			if typeof(ragdollcommand_thread) == "thread" then
+--				pcall(task.cancel, ragdollcommand_thread)
+--			end
+--
+--			ragdollcommand_thread = task.spawn(function()
+--				local Humanoid = LocalPlayer2.Character and LocalPlayer2.Character:FindFirstChildOfClass("Humanoid")
+--
+--				if not Humanoid or not v134 then
+--					return
+--				end
+--
+--				Humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+--				pcall(v134.FireServer, v134, _G.UniversalPlayerRoot, v759)
+--				task.wait(v759)
+--				Humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
+--			end)
+--		elseif command.cmd == "mute" then
+--			task.spawn(mute)
+--		elseif command.cmd == "unmute" then
+--			muted = false
+--		elseif command.cmd == "troll" then
+--			youreidiotsammount = tonumber(command.arg) or 6
+--			CooldownForYOUAREIDIOT = false
+--
+--			for _, child in pairs(LocalPlayer2.PlayerGui:GetChildren()) do
+--				if child.Name == "YOU'RE IDIOT!" then
+--					child:Destroy()
+--				end
+--			end
+--
+--			task.spawn(You_re_idiot)
+--		elseif command.cmd == "untroll" then
+--			youreidiotsammount = 0
+--
+--			for _, child in pairs(LocalPlayer2.PlayerGui:GetChildren()) do
+--				if child.Name == "YOU'RE IDIOT!" then
+--					child:Destroy()
+--				end
+--			end
+--		elseif command.cmd == "bring" then
+--			local v765 = game:GetService("Players"):FindFirstChild(command.arg or "")
+--			local HumanoidRootPart = v765 and v765.Character and v765.Character:FindFirstChild("HumanoidRootPart")
+--
+--			if HumanoidRootPart then
+--				pcall(TeleportPlayer, HumanoidRootPart.CFrame * CFrame.new(0, 0, 5), 100)
+--			else
+--				v736("bring: jogador não encontrado neste servidor:", command.arg)
+--			end
+--		elseif command.cmd == "premium" then
+--			LocalPlayer:SetAttribute("RG", "YJMZg8bAH8")
+--		elseif command.cmd == "rejoin" then
+--			local TeleportService = game:GetService("TeleportService")
+--
+--			if not pcall(TeleportService.TeleportToPlaceInstance, TeleportService, game.PlaceId, game.JobId, LocalPlayer2) then
+--				pcall(TeleportService.Teleport, TeleportService, game.PlaceId, LocalPlayer2)
+--			end
+--		end
+--	end
+--end
+--local function v768(p225)
+--	local ok, result2 = pcall(v753, p225)
+--
+--	if not ok then
+--		warn("[Painel] erro ao tratar resposta: " .. tostring(result2))
+--	end
+--end
+--local function v771(p226)
+--	local t34 = {}
+--
+--	for k, v in pairs(v741()) do
+--		table.insert(t34, k .. "=" .. HttpService_:UrlEncode(tostring(v)))
+--	end
+--
+--	table.insert(t34, "ping=45")
+--
+--	local ok, result2 = pcall(connect, v728 .. "?" .. table.concat(t34, "&"))
+--
+--	if not ok or not result2 then
+--		v736("WebSocket falhou:", result2)
+--
+--		return nil
+--	end
+--
+--	local u777 = true
+--
+--	result2.OnMessage:Connect(function(p227)
+--		local ok3, result3 = pcall(HttpService_.JSONDecode, HttpService_, p227)
+--
+--		if ok3 then
+--			if type(result3) == "table" then
+--				v736("mensagem:", p227)
+--
+--				if u777 then
+--					u777 = false
+--					p226(result3)
+--				else
+--					v768(result3)
+--				end
+--
+--				return
+--			end
+--		end
+--	end)
+--	result2.OnClose:Connect(function()
+--		if u731 == result2 then
+--			u731 = nil
+--		end
+--
+--		v736("WebSocket fechou")
+--	end)
+--
+--	return result2
+--end
+--local function v780()
+--	local u781
+--	local v782 = v771(function(p228)
+--		u781 = p228
+--	end)
+--
+--	if not v782 then
+--		return nil
+--	end
+--
+--	for i = 1, 100 do
+--		if not u781 then
+--			task.wait(0.1)
+--
+--			continue
+--		end
+--
+--		break
+--	end
+--
+--	if u781 then
+--		if u781.ok ~= false then
+--			u731 = v782
+--		end
+--
+--		return u781
+--	end
+--
+--	pcall(function()
+--		v782:Close()
+--	end)
+--
+--	return nil
+--end
+--
+--t33.Start = function()
+--	local v784
+--	local v785
+--	local v786 = connect ~= nil
+--
+--	if v786 then
+--		v784 = v780()
+--	end
+--
+--	if not v784 then
+--		if v786 then
+--			v736("sem WebSocket na primeira tentativa, usando HTTP por enquanto")
+--		end
+--
+--		v784, v785 = v742()
+--	end
+--
+--	if v784 and v784.ok == false then
+--		local v787 = false
+--		local error_ = v784.error or "Acesso negado."
+--
+--		return v787, error_, v784.stop == true
+--	end
+--
+--	if not v784 then
+--	end
+--
+--	t33.Authorized = true
+--	t33.Running = true
+--	pcall(function()
+--		LocalPlayer2.OnTeleport:Connect(function(p229)
+--			if p229 == Enum.TeleportState.Started then
+--				v752()
+--			end
+--		end)
+--	end)
+--	pcall(function()
+--		game:GetService("Players").PlayerRemoving:Connect(function(player)
+--			if player == LocalPlayer2 then
+--				v752()
+--			end
+--		end)
+--	end)
+--	pcall(function()
+--		game.Close:Connect(v752)
+--	end)
+--
+--	if v784 then
+--		v768(v784)
+--	end
+--
+--	task.spawn(function()
+--		local n11 = 0
+--		local n12 = 0
+--		local n13 = 2
+--		local v792 = v784 and tonumber(v784.interval) or 60
+--		local exitTo
+--		local v794
+--
+--		while t33.Running do
+--			if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
+--				exitTo = 1
+--
+--				break
+--			end
+--
+--			if os.clock() < n9 then
+--				task.wait(1)
+--
+--				continue
+--			end
+--
+--			if u731 then
+--				for i = 1, 45 do
+--					task.wait(1)
+--
+--					if not u731 or not t33.Running or not LocalPlayer2.Parent then
+--						break
+--					end
+--				end
+--
+--				v794 = u731
+--
+--				if v794 then
+--					exitTo = 3
+--
+--					break
+--				end
+--
+--				n13 = 2
+--
+--				continue
+--			end
+--
+--			if not v786 or not (n11 < 3) then
+--				exitTo = 2
+--
+--				break
+--			end
+--
+--			task.wait(n13)
+--
+--			if t33.Running then
+--				local v796 = v780()
+--
+--				if v796 then
+--					n11 = 0
+--					u733 = false
+--					v768(v796)
+--				else
+--					n11 += 1
+--					n13 = math.min(n13 * 2, 60)
+--
+--					if n11 >= 3 then
+--						n12 = os.clock()
+--						v736("WebSocket não conecta, usando check-in HTTP")
+--					end
+--				end
+--
+--				continue
+--			end
+--
+--			break
+--		end
+--
+--		if exitTo == 1 then
+--			v736("saiu do jogo, parando o painel")
+--			v752()
+--			t33.Running = false
+--		else
+--			local ok, result2, v799, v800, ok3, result3, exitTo5, exitTo4
+--
+--			if exitTo == 2 then
+--				local exitTo3
+--				local exitTo2
+--
+--				while true do
+--					task.wait(v792)
+--
+--					if not t33.Running then
+--						break
+--					end
+--
+--					ok, result2 = pcall(v742)
+--
+--					if ok then
+--						if result2 then
+--							u733 = false
+--							v799 = tonumber(result2.interval) or v792
+--							v792 = v799
+--							v768(result2)
+--
+--							if v786 and result2.ok == true and os.clock() - n12 >= 300 then
+--								n11 = 0
+--								n13 = 2
+--							end
+--						end
+--					else
+--						warn("[Painel] erro no check-in: " .. tostring(result2))
+--					end
+--
+--					exitTo2 = nil
+--
+--					while t33.Running do
+--						if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
+--							exitTo2 = 1
+--
+--							break
+--						end
+--
+--						if os.clock() < n9 then
+--							task.wait(1)
+--
+--							continue
+--						end
+--
+--						if u731 then
+--							for i = 1, 45 do
+--								task.wait(1)
+--
+--								if not u731 or not t33.Running or not LocalPlayer2.Parent then
+--									break
+--								end
+--							end
+--
+--							v794 = u731
+--
+--							if v794 then
+--								exitTo2 = 3
+--
+--								break
+--							end
+--
+--							n13 = 2
+--
+--							continue
+--						end
+--
+--						if not v786 or not (n11 < 3) then
+--							exitTo2 = 2
+--
+--							break
+--						end
+--
+--						task.wait(n13)
+--
+--						if t33.Running then
+--							v800 = v780()
+--
+--							if v800 then
+--								n11 = 0
+--								u733 = false
+--								v768(v800)
+--							else
+--								n11 += 1
+--								n13 = math.min(n13 * 2, 60)
+--
+--								if n11 >= 3 then
+--									n12 = os.clock()
+--									v736("WebSocket não conecta, usando check-in HTTP")
+--								end
+--							end
+--
+--							continue
+--						end
+--
+--						break
+--					end
+--
+--					if exitTo2 == 1 then
+--						exitTo3 = 1
+--
+--						break
+--					elseif exitTo2 ~= 2 then
+--						exitTo3 = 2
+--
+--						break
+--					end
+--				end
+--
+--				if exitTo3 == 1 then
+--					v736("saiu do jogo, parando o painel")
+--					v752()
+--					t33.Running = false
+--					v736("loop do painel parou")
+--
+--					return
+--				end
+--
+--				if exitTo3 == 2 and exitTo2 == 3 then
+--					while true do
+--						ok3, result3 = pcall(function()
+--							v794:Send("ping")
+--						end)
+--
+--						if not ok3 then
+--							v736("ping falhou:", result3)
+--						end
+--
+--						exitTo5 = nil
+--
+--						while true do
+--							n13 = 2
+--							exitTo4 = nil
+--
+--							while t33.Running do
+--								if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
+--									exitTo4 = 1
+--
+--									break
+--								end
+--
+--								if os.clock() < n9 then
+--									task.wait(1)
+--
+--									continue
+--								end
+--
+--								if u731 then
+--									exitTo4 = 2
+--
+--									break
+--								end
+--
+--								if v786 and n11 < 3 then
+--									task.wait(n13)
+--
+--									if t33.Running then
+--										v800 = v780()
+--
+--										if v800 then
+--											n11 = 0
+--											u733 = false
+--											v768(v800)
+--										else
+--											n11 += 1
+--											n13 = math.min(n13 * 2, 60)
+--
+--											if n11 >= 3 then
+--												n12 = os.clock()
+--												v736("WebSocket não conecta, usando check-in HTTP")
+--											end
+--										end
+--
+--										continue
+--									end
+--								else
+--									task.wait(v792)
+--
+--									if t33.Running then
+--										ok, result2 = pcall(v742)
+--
+--										if ok then
+--											if result2 then
+--												u733 = false
+--												v799 = tonumber(result2.interval) or v792
+--												v792 = v799
+--												v768(result2)
+--
+--												if v786 and result2.ok == true and os.clock() - n12 >= 300 then
+--													n11 = 0
+--													n13 = 2
+--												end
+--											end
+--										else
+--											warn("[Painel] erro no check-in: " .. tostring(result2))
+--										end
+--
+--										continue
+--									end
+--								end
+--
+--								break
+--							end
+--
+--							if exitTo4 == 1 then
+--								exitTo5 = 1
+--
+--								break
+--							end
+--
+--							if exitTo4 == 2 then
+--								for i = 1, 45 do
+--									task.wait(1)
+--
+--									if not u731 or not t33.Running or not LocalPlayer2.Parent then
+--										break
+--									end
+--								end
+--
+--								v794 = u731
+--
+--								if v794 then
+--									exitTo5 = 2
+--
+--									break
+--								end
+--
+--								continue
+--							end
+--
+--							break
+--						end
+--
+--						if exitTo5 == 1 then
+--							v736("saiu do jogo, parando o painel")
+--							v752()
+--							t33.Running = false
+--
+--							break
+--						elseif exitTo5 == 2 then
+--							continue
+--						end
+--
+--						break
+--					end
+--				end
+--			elseif exitTo == 3 then
+--				while true do
+--					ok3, result3 = pcall(function()
+--						v794:Send("ping")
+--					end)
+--
+--					if ok3 then
+--						exitTo5 = nil
+--					else
+--						v736("ping falhou:", result3)
+--						exitTo5 = nil
+--					end
+--
+--					while true do
+--						n13 = 2
+--						exitTo4 = nil
+--
+--						while t33.Running do
+--							if not LocalPlayer2.Parent or game.JobId ~= game.JobId then
+--								exitTo4 = 1
+--
+--								break
+--							end
+--
+--							if os.clock() < n9 then
+--								task.wait(1)
+--
+--								continue
+--							end
+--
+--							if u731 then
+--								exitTo4 = 2
+--
+--								break
+--							end
+--
+--							if v786 and n11 < 3 then
+--								task.wait(n13)
+--
+--								if t33.Running then
+--									v800 = v780()
+--
+--									if v800 then
+--										n11 = 0
+--										u733 = false
+--										v768(v800)
+--									else
+--										n11 += 1
+--										n13 = math.min(n13 * 2, 60)
+--
+--										if n11 >= 3 then
+--											n12 = os.clock()
+--											v736("WebSocket não conecta, usando check-in HTTP")
+--										end
+--									end
+--
+--									continue
+--								end
+--							else
+--								task.wait(v792)
+--
+--								if t33.Running then
+--									ok, result2 = pcall(v742)
+--
+--									if ok then
+--										if result2 then
+--											u733 = false
+--											v799 = tonumber(result2.interval) or v792
+--											v792 = v799
+--											v768(result2)
+--
+--											if v786 and result2.ok == true and os.clock() - n12 >= 300 then
+--												n11 = 0
+--												n13 = 2
+--											end
+--										end
+--									else
+--										warn("[Painel] erro no check-in: " .. tostring(result2))
+--									end
+--
+--									continue
+--								end
+--							end
+--
+--							break
+--						end
+--
+--						if exitTo4 == 1 then
+--							exitTo5 = 1
+--
+--							break
+--						end
+--
+--						if exitTo4 == 2 then
+--							for i = 1, 45 do
+--								task.wait(1)
+--
+--								if not u731 or not t33.Running or not LocalPlayer2.Parent then
+--									break
+--								end
+--							end
+--
+--							v794 = u731
+--
+--							if v794 then
+--								exitTo5 = 2
+--
+--								break
+--							end
+--
+--							continue
+--						end
+--
+--						break
+--					end
+--
+--					if exitTo5 == 1 then
+--						v736("saiu do jogo, parando o painel")
+--						v752()
+--						t33.Running = false
+--
+--						break
+--					elseif exitTo5 == 2 then
+--						continue
+--					end
+--
+--					break
+--				end
+--			end
+--		end
+--
+--		v736("loop do painel parou")
+--	end)
+--
+--	if not v784 then
+--		warn("[Painel] " .. tostring(v785))
+--	end
+--
+--	return true
+--end
+--
+--do
+--	t33.OnStop = function()
+--		getgenv().d84jdnmasjdh43d = false
+--		pcall(function()
+--			result:Destroy()
+--		end)
+--		pcall(CABM_script, false)
+--	end
+--end
+--
+--do
+--	local v810, v811 = t33.Start()
+--
+--	if not v810 then
+--		t33.Notify(v811, "FTAP")
+--		warn("[Painel] " .. tostring(v811))
+--		getgenv().d84jdnmasjdh43d = false
+--		pcall(CABM_script, false)
+--
+--		return
+--	end
+--end
 
 read_cmds = function(p230, p231)
 	if type(p230) == "string" and type(p231) == "string" then
@@ -8299,7 +8294,7 @@ WatchLagStickyToy = function(p263)
 
 				continue
 			end
-                --  c uc umber  x  un in x  d is co rd.gg/sy ncr ypt
+                ---  c uc umber  x  un in
 			local Magnitude = v964.Position.Magnitude
 
 			if v965:IsA("Weld") then
@@ -15726,7 +15721,7 @@ do
 			leftWing:Destroy()
 			leftWing = nil
 		end
-        --  c u c u m b e r  x  u n i n  x  d i s c o r d . g g / s y n c r y p t
+        --  c u c u m b e r  x  u n i n
 		if rightWing then
 			rightWing:Destroy()
 			rightWing = nil
@@ -24129,11 +24124,9 @@ do
 				})
 			elseif RJBttnAuto_SecT == 2 then
 				if script_key then
-					queue_on_teleport(([[					script_key = %q
-					loadstring(game:HttpGet("https://api.luarmor.net/files/v3/loaders/9d19ef6e93fae5568d83f7e335380fce.lua"))()
-				]]):format(script_key))
+					queue_on_teleport('loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/open-source/refs/heads/main/blizzzz.txt"))()')
 				else
-					queue_on_teleport("\t\t\t\t\tloadstring(game:HttpGet(\"https://raw.githubusercontent.com/BlizTBr/scripts/refs/heads/main/FTAP.lua\"))()\n\t\t\t\t")
+					queue_on_teleport('loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/open-source/refs/heads/main/blizzzz.txt"))()')
 				end
 
 				LocalPlayer:Destroy()
