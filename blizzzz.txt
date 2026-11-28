@@ -1,4 +1,4 @@
--- cucumber x unin
+-- kreak by t.me/cucumdir
 getgenv().d4NKziV93r = "whitelisted"
 getgenv().d4NKziV94r = "superpremium"
 local function geniter(f, s, c)
@@ -1127,7 +1127,7 @@ Type = function(p64)
 end
 notify = function(p65)
 	result:MakeNotification({
-		Name = "Bliz_T HUB KREAKED BY CUCUMBA X UNIN",
+		Name = "Bliz_T HUB KREAKED BY t.me/cucumdir",
 		Content = p65,
 		Image = "rbxassetid://16570630989",
 		Time = 5
@@ -1135,7 +1135,7 @@ notify = function(p65)
 end
 notifypremium = function()
 	result:MakeNotification({
-		Name = "Bliz_T HUB KREAKED BY CUCUMBA X UNIN",
+		Name = "Bliz_T HUB KREAKED BY t.me/cucumdir",
 		Content = "Only for premium users! Buy premium in my discord server!",
 		Image = "rbxassetid://16570630989",
 		Time = 2
@@ -7048,7 +7048,6 @@ WatchLagStickyToy = function(p263)
 
 				continue
 			end
-                ---  c uc umber  x  un in
 			local Magnitude = v964.Position.Magnitude
 
 			if v965:IsA("Weld") then
@@ -14475,7 +14474,6 @@ do
 			leftWing:Destroy()
 			leftWing = nil
 		end
-        --  c u c u m b e r  x  u n i n
 		if rightWing then
 			rightWing:Destroy()
 			rightWing = nil
