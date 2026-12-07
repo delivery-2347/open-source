@@ -14,7 +14,7 @@ ya suko ne znaya kak obesniti no eto nastroiki rrazpolozeniya kameeri lusi
 +
 udalenie staroi bomb (potom dabovlya proverku na bomb)
 + 07.12.2026 02:45
-add daidi nahui ya koros obavil kastomnie mouli SVO sa proveru lol vso sorko lol
+add da idi nahui ya koros obavil kastomnie mouli SVO sya proveru lol vso sorko lol
 ]]--
 local UIS = game:GetService("UserInputService")
 local pcortuluhon
