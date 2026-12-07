@@ -13,6 +13,8 @@ pohuksil bag s UpdateOutline -- updateOutline -- esp
 ya suko ne znaya kak obesniti no eto nastroiki rrazpolozeniya kameeri lusi
 +
 udalenie staroi bomb (potom dabovlya proverku na bomb)
++ 07.12.2026 02:45
+add daidi nahui ya koros obavil kastomnie mouli SVO sa proveru lol vso sorko lol
 ]]--
 local UIS = game:GetService("UserInputService")
 local pcortuluhon
@@ -51,9 +53,8 @@ local cameraCFrameY = 1
 local cameraCFrameZ = -2.5
 
 local Kavo = loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/w/refs/heads/main/setvalt%2BaddBeewew"))()
+local SVO = loadstring(game:HttpGet("https://cucumber2347.vercel.app/assets/module/SNO%20Desync.luau"))()
 
-local GrabEvents = ReplicatedStorage:WaitForChild("GrabEvents")
-local SetNetworkOwner = GrabEvents:WaitForChild("SetNetworkOwner")
 local SpawnToyRemoteFunction = ReplicatedStorage.MenuToys:WaitForChild("SpawnToyRemoteFunction")
 
 local FolderSpawnedInToys = player.Name .. "SpawnedInToys"
@@ -121,7 +122,6 @@ local function launch()
     fovkorekt = camera.FieldOfView
     local character = player.Character or player.CharacterAdded:Wait()
     local hrp = character:WaitForChild("HumanoidRootPart")
-    local savedLaunchCFrame = hrp.CFrame
 
     task.spawn(function()
         SpawnToyRemoteFunction:InvokeServer(
@@ -134,15 +134,13 @@ local function launch()
     bomb = Inventory:WaitForChild("BombMissile")
     body = bomb:WaitForChild("Body")
     task.wait()
-    hrp.CFrame = body.CFrame
     task.wait(0.15)
-    SetNetworkOwner:FireServer(body, body.CFrame)
+    SVO(body)
     local pitchAngle, yawAngle = camera.CFrame:ToOrientation()
     pitch = math.deg(pitchAngle)
     yaw = math.deg(yawAngle)
     startTime = tick()
     active = true
-    hrp.CFrame = savedLaunchCFrame
     camera.CameraType = Enum.CameraType.Scriptable
     UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
     overlay.Visible = true
@@ -168,33 +166,9 @@ if pcortuluhon == "pc" then
                 ownerConnection = nil
             end
             local character = player.Character
-
-            if character then
-                local HRP = character:FindFirstChild("HumanoidRootPart")
-                if HRP then
-                    savedPlayerCFrame = HRP.CFrame
-                end
-            end
             ownerConnection = bomb.DescendantAdded:Connect(function(obj)
                 if obj.Name == "PartOwner" and obj.Value ~= player.Name and active then
-                    local character = player.Character
-
-                    if character then
-                        local HRP = character:FindFirstChild("HumanoidRootPart")
-
-                        if HRP then
-                            local savedPlayerCFrame = HRP.CFrame
-                            HRP.CFrame = body.CFrame * CFrame.new(math.random(5, 10), math.random(5, 10), math.random(5, 10))
-                            task.wait(0.2)
-                            for i = 1, 5 do
-                                task.spawn(function()
-                                    SetNetworkOwner:FireServer(body, body.CFrame)
-                                end)
-                            end
-                            task.wait(0.2)
-                            HRP.CFrame = savedPlayerCFrame
-                        end
-                    end
+                    SVO(body)
                 end
             end)
         else
@@ -224,24 +198,7 @@ elseif pcortuluhon == "rtuluhon" then
             end
             ownerConnection = bomb.DescendantAdded:Connect(function(obj)
                 if obj.Name == "PartOwner" and obj.Value ~= player.Name and active then
-                    local character = player.Character
-
-                    if character then
-                        local HRP = character:FindFirstChild("HumanoidRootPart")
-
-                        if HRP then
-                            local savedPlayerCFrame = HRP.CFrame
-                            HRP.CFrame = body.CFrame * CFrame.new(math.random(5, 10), math.random(5, 10), math.random(5, 10))
-                            task.wait(0.2)
-                            for i = 1, 5 do
-                                task.spawn(function()
-                                    SetNetworkOwner:FireServer(body, body.CFrame)
-                                end)
-                            end
-                            task.wait(0.2)
-                            HRP.CFrame = savedPlayerCFrame
-                        end
-                    end
+                    SVO(body)
                 end
             end)
         else
