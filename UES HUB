@@ -1,0 +1,227 @@
+local ENEIBLE = true
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = character:WaitForChild("Humanoid")
+local HRP = character:WaitForChild("HumanoidRootPart")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ScrewRoom = ReplicatedStorage:FindFirstChild("ScrewRoom")
+local Buy = ScrewRoom.Remotes.Buy
+local UseTool = ScrewRoom.Remotes.UseTool
+local Workspace = game:GetService("Workspace")
+-- 67
+local CoreGui = game:GetService("CoreGui")
+local CurrentCamera = workspace.CurrentCamera
+
+local toggleall = {}
+local allSlider = {}; allSlider.Fov, allSlider.Speed = nil, nil
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+    character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+	Humanoid = character:WaitForChild("Humanoid")
+    HRP = character:WaitForChild("HumanoidRootPart")
+end)
+
+local Kavo = loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/w/refs/heads/main/Kavo%20Ultimate/Kavo%20Ultimate"))()
+local Window = Kavo.CreateLib("UES HUB", "RJTheme1")
+
+do
+    ril_nem = nil
+    repeat
+        for _, obj in ipairs(CoreGui:GetDescendants()) do
+            if obj:IsA("TextLabel") and obj.Text:find("UES HUB", 1, true) then
+                local parent = obj.Parent
+
+                while parent and parent ~= CoreGui do
+                    if parent:IsA("ScreenGui") then
+                        ril_nem = parent
+                        print("GUI найден:", ril_nem:GetFullName())
+                        break
+                    end
+
+                    parent = parent.Parent
+                end
+
+                if ril_nem then
+                    break
+                end
+            end
+        end
+        if not ril_nem then
+            task.wait(0.05)
+        end
+    until ril_nem
+    local watchedGui = ril_nem
+    local destroyed = false
+    local function OnGuiDestroyed()
+        if destroyed then return end
+        destroyed = true
+        if ril_nem == watchedGui then
+            ril_nem = nil
+        end
+        ENEIBLE = false
+        for _, toggle in pairs(toggleall) do
+            pcall(function()
+                toggle:UpdateToggle(
+                    "If you see this message, your GUI is frozen. Reboot it.",
+                    false
+                )
+            end)
+        end
+        allSlider.Fov:SetValue(90)
+        allSlider.Speed:SetValue(16)
+        print("da blina 😭😭😭😭😭😭")
+    end
+    watchedGui.Destroying:Connect(OnGuiDestroyed)
+    watchedGui.AncestryChanged:Connect(function(_, parent)
+        if parent == nil then
+            OnGuiDestroyed()
+        end
+    end)
+end
+
+local Tab = Window:NewTab("auto")
+local Section = Tab:NewSection("by CUCUMBER")
+
+do
+    local enabluautosell = false
+    local TextLabelinventori
+    for _, obj in ipairs(LocalPlayer.PlayerGui.ScrewHUD.Wallet:GetDescendants()) do
+        if obj:IsA("TextLabel") and obj.Text:match("^%d+%s*/%s*%d+$") then
+            TextLabelinventori = obj
+            break
+        end
+    end
+
+    function get_fromRGB_nventori()
+        return TextLabelinventori.TextColor3 == Color3.fromRGB(255, 255, 255)
+    end
+
+    task.spawn(function()
+        while task.wait(0.1) do
+            if not enabluautosell then continue end
+            if get_fromRGB_nventori() then continue end
+            local Body = workspace.ScrewRoom.SellMachine.Body
+            if (Body.Position - HRP.Position).Magnitude <= 13.9 then game:GetService("ReplicatedStorage").ScrewRoom.Remotes.Sell:FireServer(); continue end
+            local CF = HRP.CFrame
+            HRP.CFrame = Body.CFrame * CFrame.new(0,5,0)
+            repeat
+                game:GetService("ReplicatedStorage").ScrewRoom.Remotes.Sell:FireServer()
+                task.wait()
+            until get_fromRGB_nventori()
+            HRP.CFrame = CF
+            HRP.AssemblyLinearVelocity = Vector3.zero
+            HRP.AssemblyAngularVelocity = Vector3.zero
+        end
+    end)
+    
+    toggleall.auto_sell = Section:NewToggle("auto sell", "Включить или выключить режим", function(enabled)
+        enabluautosell = enabled
+        Kavo:Notify("auto sell", enabluautosell and "Enabled" or "Disabled", 1)
+    end)
+end
+
+do
+    local enabluautofarm = false
+    local Field = require(game:GetService("Players").LocalPlayer.PlayerScripts.ScrewRoom.Field)
+    local Pull = ReplicatedStorage.ScrewRoom.Remotes.Pull
+
+    local function getId(obj)
+        if not obj then
+            return nil
+        end
+        return Field.idOf(obj) or (obj:IsA("BasePart") and Field.bakedScrewAt(obj.Position, 1))
+    end
+    task.spawn(function()
+        while task.wait(0.1) do
+            for _, obj in ipairs(workspace.ScrewRoomScrews:GetDescendants()) do
+                if not enabluautofarm then continue end
+                if obj.Name ~= "ScrewHead" then continue end
+            	local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            	local HRP = character:WaitForChild("HumanoidRootPart")
+            	if (obj.Position - HRP.Position).Magnitude > 10 then continue end
+                task.wait()
+                local id = getId(obj)
+                if id then
+                    Pull:FireServer(id)
+                end
+            	task.wait(0.1)
+            end
+        end
+    end)
+
+    toggleall.auto_farm = Section:NewToggle("№1 aura farm", "Включить или выключить режим", function(enabled)
+        enabluautofarm = enabled
+        Kavo:Notify("aura farm", enabluautofarm and "Enabled" or "Disabled", 1)
+    end)
+end
+
+do
+    local enabluautofarm = false
+
+    task.spawn(function()
+        while task.wait(0.1) do
+            for _, obj in ipairs(workspace.ScrewRoomScrews:GetDescendants()) do
+                if not enabluautofarm then continue end
+                if obj.Name ~= "ScrewHead" then continue end
+            	local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            	local HRP = character:WaitForChild("HumanoidRootPart")
+            	if (obj.Position - HRP.Position).Magnitude <= 10 then continue end
+                local Unit = (obj.Position - CurrentCamera.CFrame.Position).Unit
+                task.wait()
+                UseTool:FireServer(
+                    "start",
+                    Unit,
+                    obj.position--Vector3.new(-14.553540229797363, 6.7256307601928711, -32)
+                )
+            	task.wait(0.1)
+            end
+        end
+    end)
+
+    toggleall.auto_farm = Section:NewToggle("№2 aura farm", "Включить или выключить режим", function(enabled)
+        enabluautofarm = enabled
+        Kavo:Notify("aura farm", enabluautofarm and "Enabled" or "Disabled", 1)
+    end)
+end
+
+do
+    local enabluautofarm = false
+    task.spawn(function()
+        while task.wait(0.1) do
+            for _, obj in ipairs(workspace.ScrewRoomScrews:GetDescendants()) do
+                if not enabluautofarm then continue end
+                if obj.Name ~= "ScrewHead" then continue end
+            	local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            	local HRP = character:WaitForChild("HumanoidRootPart")
+            	if (obj.Position - HRP.Position).Magnitude <= 10 then continue end
+                task.wait()
+                local Unit = (obj.Position - CurrentCamera.CFrame.Position).Unit
+
+                UseTool:FireServer("mstart", Unit)
+            	task.wait(0.1)
+            end
+        end
+    end)
+    toggleall.auto_farm = Section:NewToggle("№4 aura farm", "Включить или выключить режим", function(enabled)
+        enabluautofarm = enabled
+        Kavo:Notify("aura farm", enabluautofarm and "Enabled" or "Disabled", 1)
+    end)
+end
+
+
+local Tab = Window:NewTab("Player")
+local Section = Tab:NewSection("by CUCUMBER")
+
+allSlider.Fov = Section:NewSlider("Fov", "BRO IS FOV", 120, 70, function(fov) 
+    workspace.CurrentCamera.FieldOfView = fov
+end)
+allSlider.Fov:SetValue(90)
+
+allSlider.Speed = Section:NewSlider("Speed", "BRO IS SPEED", 100, 0, function(SPEED) 
+    character.Humanoid.WalkSpeed = SPEED
+end)
+allSlider.Speed:SetValue(16)
