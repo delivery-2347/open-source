@@ -6,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.Parent = game:GetService("CoreGui")
 ScreenGui.ResetOnSpawn = false
 
 local Frame = Instance.new("Frame")
@@ -93,10 +93,6 @@ TextBoxY.Parent = Frame
 local TextBoxYCorner = Instance.new("UICorner")
 TextBoxYCorner.CornerRadius = UDim.new(0, 4)
 TextBoxYCorner.Parent = TextBoxY
-
---==================================================
--- Z
---==================================================
 
 local TextBoxZ = Instance.new("TextBox")
 TextBoxZ.Size = UDim2.new(0, 50, 0, 30)
@@ -354,6 +350,7 @@ CustomToggleButton.MouseButton1Click:Connect(function()
 
 		if root then
 
+			-- Сохраняем текущую позицию
 			savedDesyncPosition =
 				root.CFrame
 
@@ -496,17 +493,21 @@ RunService.Heartbeat:Connect(function()
     if not customDesyncEnabled then
     	if savedDesyncPosition then
 
+    		-- НАСТОЯЩАЯ позиция
     		desyncT.loc = root:GetPivot()
 
+    		-- Фейковая позиция фиксирована
     		local newCFrame = savedDesyncPosition
 
     		desyncT.fakeLoc = newCFrame
     		FakePart.CFrame = newCFrame
 
+    		-- Временная подмена
     		root.CFrame = newCFrame
 
     		RunService.RenderStepped:Wait()
 
+    		-- Возвращаем реальную позицию
     		if root.Parent then
     			root.CFrame = desyncT.loc
     		end
@@ -560,7 +561,8 @@ desynchook = hookmetamethod(
 				)
 			and not isSpinning
 		then
-        
+
+			-- Оригинальная логика
 			return desyncT.loc
 		end
 
@@ -607,3 +609,4 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 print("HOOK DESYNC LOADED")
+print("Original fake position mechanics restored")
