@@ -204,7 +204,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/open-so
 
 ---
 
-## IA Crosshair
+## AI Crosshair
 
 **Category:** Universal  
 **Compatibility:** All games  
