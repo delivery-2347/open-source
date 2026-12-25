@@ -15,6 +15,8 @@ ya suko ne znaya kak obesniti no eto nastroiki rrazpolozeniya kameeri lusi
 udalenie staroi bomb (potom dabovlya proverku na bomb)
 + 07.12.2026 02:45
 add da idi nahui ya koros obavil kastomnie mouli SVO sya proveru lol vso sorko lol
++ 26.12.2026 00:50
+abdeit tu new modulftap
 ]]--
 local UIS = game:GetService("UserInputService")
 local pcortuluhon
@@ -53,7 +55,7 @@ local cameraCFrameY = 1
 local cameraCFrameZ = -2.5
 
 local Kavo = loadstring(game:HttpGet("https://raw.githubusercontent.com/delivery-2347/w/refs/heads/main/setvalt%2BaddBeewew"))()
-local SVO = loadstring(game:HttpGet("https://cucumber2347.vercel.app/assets/module/SNO%20Desync.luau"))()
+local modulftap = loadstring(game:HttpGet("https://cucumber2347.vercel.app/assets/module/modulftap.luau"))()
 
 local SpawnToyRemoteFunction = ReplicatedStorage.MenuToys:WaitForChild("SpawnToyRemoteFunction")
 
@@ -135,7 +137,7 @@ local function launch()
     body = bomb:WaitForChild("Body")
     task.wait()
     task.wait(0.15)
-    SVO(body)
+    modulftap.sno(body)
     local pitchAngle, yawAngle = camera.CFrame:ToOrientation()
     pitch = math.deg(pitchAngle)
     yaw = math.deg(yawAngle)
@@ -168,7 +170,7 @@ if pcortuluhon == "pc" then
             local character = player.Character
             ownerConnection = bomb.DescendantAdded:Connect(function(obj)
                 if obj.Name == "PartOwner" and obj.Value ~= player.Name and active then
-                    SVO(body)
+                    modulftap.sno(body)
                 end
             end)
         else
@@ -198,7 +200,7 @@ elseif pcortuluhon == "rtuluhon" then
             end
             ownerConnection = bomb.DescendantAdded:Connect(function(obj)
                 if obj.Name == "PartOwner" and obj.Value ~= player.Name and active then
-                    SVO(body)
+                    modulftap.sno(body)
                 end
             end)
         else
